@@ -40,8 +40,6 @@ def parse_book(directory=ROOT / "data/raw") -> dict[str, Section]:
             for item in main.select("h1, #nav, script, style"):
                 item.decompose()
 
-            # L6 «RAG и Context Engineering», слайды 23, 62. До первого h2
-            # идёт введение главы. Текст потомков не дублируем в родителе.
             stack = [chapter]
             blocks = {chapter: []}
             for tag in main.descendants:
@@ -76,8 +74,6 @@ def parse_book(directory=ROOT / "data/raw") -> dict[str, Section]:
                 if text:
                     sections[sid].text = text
 
-    # Ссылки сайта имеют форму /book/ru/v2/ch00/<якорь>.
-    # Для иллюстрации или таблицы цель — содержащий её раздел.
     for sid, href in links:
         target = anchors.get(href.removeprefix(LINK_PREFIX))
         if target and target != sid:

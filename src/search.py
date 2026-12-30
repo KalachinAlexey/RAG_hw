@@ -10,7 +10,6 @@ import numpy as np
 
 from .embeddings import CACHE, REVISION
 
-# L6 «RAG и Context Engineering», слайды 25–26: окно и перекрытие.
 SIZE, OVERLAP = 256, 32
 TOP_SECTIONS = 15
 MIN_COVERAGE = 0.5
@@ -20,7 +19,6 @@ SIBLING_WEIGHT = 0.3
 @dataclass
 class Chunk:
     token_ids: list[int]
-    # Число токенов каждого исходного раздела, включая пересечения в baseline.
     counts: dict[str, int]
 
 
@@ -31,8 +29,6 @@ class Index(ABC):
         self.sections = sections
         self.chunks = self.chunk_book(encoder)
         sequences = [chunk.token_ids for chunk in self.chunks]
-        # При изменении корпуса, токенов, версии модели или кода эмбеддингов
-        # предыдущую матрицу не используем.
         key = hashlib.sha256(json.dumps([REVISION, sequences]).encode())
         key.update((CACHE.parent / "src/embeddings.py").read_bytes())
         path = CACHE / (key.hexdigest() + ".npy")
@@ -102,14 +98,10 @@ class BaselineIndex(Index):
         return self.windows(tokens, owners)
 
     def ranking(self, vector):
-        # Слайд 30: косинусное сходство равно скалярному произведению
-        # нормированных векторов.
         scores = self.vectors @ vector
         return self.section_scores(scores)
 
     def section_scores(self, scores):
-        # Слайд 54: top-k уникальных разделов. Для пограничного окна
-        # оценку получают все его разделы, при равенстве выше бо́льшая доля.
         best = {}
         for chunk, score in zip(self.chunks, scores, strict=True):
             for sid, count in chunk.counts.items():
@@ -141,8 +133,6 @@ class StructureAwareIndex(Index):
 
     @staticmethod
     def aggregate(scores):
-        # L6 «RAG и Context Engineering», слайд 48: веса четырёх лучших фрагментов.
-        # Наша адаптация: делим на сумму весов только имеющихся фрагментов.
         best = sorted(scores, reverse=True)[:4]
         if not best:
             return 0.0
@@ -152,13 +142,11 @@ class StructureAwareIndex(Index):
     def section_scores(self, scores):
         grouped = defaultdict(list)
         for chunk, score in zip(self.chunks, scores, strict=True):
-            sid, = chunk.counts # всё из одного раздела
+            sid, = chunk.counts
             grouped[sid].append(float(score))
         return {sid: self.aggregate(values) for sid, values in grouped.items()}
 
     def lift(self, direct):
-        # Слайд 48: среди top-15 нужны >=2 ребёнка и >=50% прямых детей.
-        # Один проход по исходным оценкам. Корни глав не повышаем.
         top = sorted(direct, key=direct.get, reverse=True)[:TOP_SECTIONS]
         matched = defaultdict(list)
         for sid in top:
@@ -168,7 +156,6 @@ class StructureAwareIndex(Index):
         result = direct.copy()
         for parent, values in matched.items():
             if len(values) >= 2 and len(values) >= MIN_COVERAGE * len(self.sections[parent].children):
-                # Слайд 48: max + 0.3 * сумма остальных. values уже отсортирован.
                 score = values[0] + SIBLING_WEIGHT * sum(values[1:])
                 result[parent] = max(result[parent], score)
         return result

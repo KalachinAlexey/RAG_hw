@@ -44,8 +44,6 @@ class Encoder:
         return self.tokenizer.encode(text, add_special_tokens=False).ids
 
     def encode(self, sequences, *, query=False):
-        # L6 «RAG и Context Engineering», слайд 55: префиксы E5.
-        # https://huggingface.co/intfloat/multilingual-e5-small — masked mean pooling и L2.
         prefix = self.tokens("query:" if query else "passage:")
         bos, pad, eos = map(self.tokenizer.token_to_id, ("<s>", "<pad>", "</s>"))
         batches = []

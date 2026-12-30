@@ -8,8 +8,6 @@ METHODS = ("baseline", "structure_aware")
 
 
 def metrics(ranking, gold):
-    # L6 «RAG и Context Engineering», слайды 53–54.
-    # Hit@5 = 1 при любом совпадении. RR@10 = 1/rank первого совпадения или 0.
     rank = next((i for i, sid in enumerate(ranking[:10], 1) if sid in gold), None)
     return {"hit@5": int(rank is not None and rank <= 5), "rr@10": 1 / rank if rank else 0.0}
 
@@ -22,7 +20,6 @@ def summarize(rows):
             table.append({
                 "type": group, "method": method, "n": len(subset),
                 "hit@5": round(mean(row[method]["hit@5"] for row in subset), 6),
-                # Слайд 53: MRR — среднее RR по вопросам, включая нули.
                 "mrr@10": round(mean(row[method]["rr@10"] for row in subset), 6),
             })
     return table

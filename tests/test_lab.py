@@ -41,7 +41,6 @@ class CorpusTests(unittest.TestCase):
 
 class SearchTests(unittest.TestCase):
     def setUp(self):
-        # Для проверки алгоритмов не запускаем загрузку модели и кэша из __init__.
         self.baseline = BaselineIndex.__new__(BaselineIndex)
         self.structured = StructureAwareIndex.__new__(StructureAwareIndex)
 
