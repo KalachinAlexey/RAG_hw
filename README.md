@@ -35,9 +35,8 @@ python main.py --evaluate
 | Показать эталон и оценки для вопроса из разметки | `python main.py --inspect H10` |
 | Сохранить дерево разделов вместе с полным текстом | `python main.py --dump-sections` |
 | Показать справку | `python main.py --help` |
-| Запустить тесты | `python -m unittest discover -s tests -v` |
 
-Режим `--dump-sections` и тесты не загружают модель. Режимы `--evaluate`, `--query`, `--inspect` и `--dump-sections` выбираются по одному.
+Режим `--dump-sections` не загружает модель. Режимы `--evaluate`, `--query`, `--inspect` и `--dump-sections` выбираются по одному.
 
 HTML-снимок книги уже входит в репозиторий. Чтобы отдельно скачать актуальные страницы и обновить `data/raw/sources.json`:
 
